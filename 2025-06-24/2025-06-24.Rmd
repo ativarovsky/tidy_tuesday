@@ -66,11 +66,20 @@ cases_month |>
   geom_line() + 
   facet_grid(~country)
 
-cases_year |> 
+# north america incidence 
+north_america_inc <- 
+  cases_year |> 
   filter(country %in% c("United States of America", "Canada", "Mexico")) |> 
-  ggplot(aes(x = year, y = measles_total, color = country)) + 
+  ggplot(aes(x = year, y = measles_incidence_rate_per_1000000_total_population, color = country)) + 
   geom_line() + 
   facet_grid(~country)
+
+# just United States
+us_inc <- 
+  cases_year |> 
+  filter(country =="United States of America") |> 
+  ggplot(aes(x = year, y = measles_incidence_rate_per_1000000_total_population, color = country)) + 
+  geom_line() 
 
 cases_year |> 
   filter(country %in% c("United States of America", "Canada")) |> 
@@ -78,9 +87,7 @@ cases_year |>
   geom_col() + 
   facet_grid(~country)
 
-
 ```
-
 
 
 ```{r}
@@ -92,14 +99,33 @@ vax_data_us |>
   filter(geography_type == "National") |> 
   group_by(vaccine_exemption, dose) |> 
     summarise(n = n())
-  
-vax_data_us |> 
-  filter(geography_type == "National" & vaccine_exemption == "MMR")
+
+vax_data_plot <- 
+  vax_data_us |> 
+  filter(geography_type == "National" & vaccine_exemption == "MMR" & geography == "United States") |> 
+  mutate(year = as.numeric(str_sub(school_year, 1, 4))) |> 
+  filter(!is.na(estimate)) |> 
+  mutate(estimate = as.numeric(estimate))
+
+vax_data_plot |> 
+  ggplot(aes(x = year, y = estimate)) + 
+  geom_line()
 
 ```
 
 
+Cases in the US rose in 2019 and 2025, accompanied by a ~2% drop in vaccination rates among school children. But the changes in the US are small compared to Canada, where cases skyrocketed in 2025. 
+
 ## Plot
+
+```{r}
+us_inc  
+vax_data_plot
+
+north_america_inc
+
+```
+
 
 
 ## Styling
