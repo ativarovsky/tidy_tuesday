@@ -17,6 +17,7 @@ library(tidytuesdayR)
 library(janitor)
 library(ggtext)
 library(lubridate)
+library(patchwork)
 
 ```
 
@@ -27,12 +28,20 @@ tuesdata <- tidytuesdayR::tt_load('2025-06-24')
 cases_month <- tuesdata$cases_month
 cases_year <- tuesdata$cases_year
 
+# vaccine data
+vax_data_us <- read.csv("./us_vax_data.csv") |> 
+  janitor::clean_names()
+
 ```
 
 
 ## Tidy & Explore
 
 ```{r}
+cases_month |> head()
+
+cases_year |> head()
+
 cases_month |> 
   select(country, year, month, measles_total)
 
@@ -68,6 +77,24 @@ cases_year |>
   ggplot(aes(x = year, y = measles_total, fill = country)) + 
   geom_col() + 
   facet_grid(~country)
+
+
+```
+
+
+
+```{r}
+vax_data_us |> 
+  group_by(vaccine_exemption) |> 
+  summarise(n = n())
+
+vax_data_us |> 
+  filter(geography_type == "National") |> 
+  group_by(vaccine_exemption, dose) |> 
+    summarise(n = n())
+  
+vax_data_us |> 
+  filter(geography_type == "National" & vaccine_exemption == "MMR")
 
 ```
 
